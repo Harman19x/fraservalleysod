@@ -76,6 +76,26 @@ h1 span{color:var(--yellow)}
 .order .links{margin-top:24px;display:flex;flex-wrap:wrap;gap:8px 26px;justify-content:center;font-size:.95rem;font-weight:600}
 .order .links a{color:#cfe4d2;overflow-wrap:anywhere}
 footer{padding:18px 0 calc(18px + var(--bottom));text-align:center;color:var(--muted);font-size:.92rem;font-weight:600}
+
+.quote{padding:6px 0 46px}
+.quote-card{border:3px solid var(--green2);border-radius:24px;padding:30px 28px 28px;box-shadow:10px 10px 0 var(--yellow);background:var(--bg)}
+.quote h2{margin:0;font-size:clamp(2rem,7vw,3.2rem);line-height:1.02}
+.quote h2 span{color:var(--yellow)}
+.quote .sub{margin:10px 0 22px;font-weight:700;color:var(--muted)}
+.quote form{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.field{display:flex;flex-direction:column;gap:6px}
+.field.full{grid-column:1/-1}
+.field label{font-weight:800;font-size:.92rem}
+.field label .opt{color:var(--muted);font-weight:600}
+.field input,.field select,.field textarea{font:inherit;font-weight:600;color:var(--ink);background:var(--bg);border:2px solid var(--line);border-radius:14px;padding:13px 14px;min-height:52px;width:100%}
+.field textarea{min-height:96px;resize:vertical}
+.field input:focus,.field select:focus,.field textarea:focus{outline:none;border-color:var(--green2);box-shadow:0 0 0 3px rgba(240,168,24,.45)}
+.quote button{grid-column:1/-1;border:0;cursor:pointer;font:inherit}
+.quote button:disabled{opacity:.65;cursor:wait}
+.form-status{grid-column:1/-1;margin:0;font-weight:800}
+.form-status.ok{color:var(--green2)}
+.form-status.err{color:#b3261e}
+@media(max-width:640px){.quote-card{padding:24px 18px 22px;box-shadow:7px 7px 0 var(--yellow)}.quote form{grid-template-columns:1fr}}
 </style>
 </head>
 <body>
@@ -98,6 +118,7 @@ footer{padding:18px 0 calc(18px + var(--bottom));text-align:center;color:var(--m
         <div class="btns">
           <a class="btn btn-yellow" href="tel:+16044996654">Call 604-499-6654</a>
           <a class="btn btn-white" href="sms:+16044996654?&amp;body=Hi%20Sod%20Rolls%20Supply%20%26%20Delivery%2C%20I%20need%20sod%20rolls.%20">Text to order</a>
+          <a class="btn btn-outline" href="#quote">Get Free Quote</a>
         </div>
       </div>
     </div>
@@ -139,6 +160,50 @@ footer{padding:18px 0 calc(18px + var(--bottom));text-align:center;color:var(--m
     </div>
   </section>
 
+
+  <section class="quote" id="quote">
+    <div class="wrap">
+      <div class="quote-card">
+        <h2 class="bold">Get <span>Free</span> Quote</h2>
+        <p class="sub">Fill this in — we will call or text you back.</p>
+        <form id="quote-form" novalidate>
+          <div class="field">
+            <label for="q-name">Name</label>
+            <input id="q-name" name="name" type="text" autocomplete="name" placeholder="Your name" required>
+          </div>
+          <div class="field">
+            <label for="q-phone">Phone Number</label>
+            <input id="q-phone" name="phone" type="tel" autocomplete="tel" inputmode="tel" placeholder="604-555-1234" required>
+          </div>
+          <div class="field">
+            <label for="q-service">Service Needed</label>
+            <select id="q-service" name="service" required>
+              <option value="" selected>Choose a service</option>
+              <option>Sod Pickup</option>
+              <option>Sod Delivery</option>
+              <option>Sod Installation</option>
+              <option>Other</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="q-area">Area / City</label>
+            <input id="q-area" name="area" type="text" autocomplete="address-level2" placeholder="Surrey" required>
+          </div>
+          <div class="field full">
+            <label for="q-address">Address</label>
+            <input id="q-address" name="address" type="text" autocomplete="street-address" placeholder="Street address" required>
+          </div>
+          <div class="field full">
+            <label for="q-message">Message <span class="opt">(optional)</span></label>
+            <textarea id="q-message" name="message" placeholder="How many rolls, yard size, timing"></textarea>
+          </div>
+          <button class="btn btn-yellow" type="submit" id="q-submit">Send — Get My Free Quote</button>
+          <p class="form-status" id="q-status" role="status" aria-live="polite"></p>
+        </form>
+      </div>
+    </div>
+  </section>
+
   <section class="order">
     <div class="wrap">
       <h2 class="bold">Call or Text<br><span>604-499-6654</span></h2>
@@ -159,5 +224,71 @@ footer{padding:18px 0 calc(18px + var(--bottom));text-align:center;color:var(--m
 
 <footer>© Sod Rolls Supply &amp; Delivery · Pickup · Delivery · Install</footer>
 
+
+<script>
+(function () {
+  var form = document.getElementById('quote-form');
+  var status = document.getElementById('q-status');
+  var button = document.getElementById('q-submit');
+  var email = 'topnotchlandscapingsnowremoval@gmail.com';
+  var subject = 'New Quote Request - Fraser Valley Sod';
+  function setStatus(text, kind) {
+    status.textContent = text;
+    status.className = 'form-status' + (kind ? ' ' + kind : '');
+  }
+  form.addEventListener('submit', function (event) {
+    event.preventDefault();
+    var fields = form.elements;
+    var data = {
+      name: fields.namedItem('name').value.trim(),
+      phone: fields.namedItem('phone').value.trim(),
+      service: fields.namedItem('service').value,
+      area: fields.namedItem('area').value.trim(),
+      address: fields.namedItem('address').value.trim(),
+      message: fields.namedItem('message').value.trim()
+    };
+    var required = [['name','your name'],['phone','your phone number'],['service','a service'],['area','your area / city'],['address','your address']];
+    for (var i = 0; i < required.length; i++) {
+      if (!data[required[i][0]]) {
+        setStatus('Please add ' + required[i][1] + '.', 'err');
+        fields.namedItem(required[i][0]).focus();
+        return;
+      }
+    }
+    button.disabled = true;
+    button.textContent = 'Sending...';
+    setStatus('', '');
+    fetch('https://formsubmit.co/ajax/' + email, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
+      body: JSON.stringify({
+        name: data.name,
+        phone: data.phone,
+        'Service Needed': data.service,
+        'Area / City': data.area,
+        address: data.address,
+        message: data.message || '-',
+        _subject: subject,
+        _template: 'table',
+        _captcha: 'false'
+      })
+    }).then(function (response) {
+      if (!response.ok) throw new Error('Send failed');
+      return response.json().catch(function () { return {}; });
+    }).then(function (result) {
+      if (result && (result.success === false || result.success === 'false')) throw new Error('Send failed');
+      form.reset();
+      setStatus('Thanks, ' + data.name + '! Your quote request is sent. We will call or text you back soon.', 'ok');
+    }).catch(function () {
+      var body = ['Name: ' + data.name,'Phone: ' + data.phone,'Service Needed: ' + data.service,'Area / City: ' + data.area,'Address: ' + data.address,'Message: ' + (data.message || '-')].join('\n');
+      setStatus('Opening your email app to send it instead — just tap Send there. Or call/text 604-499-6654.', 'err');
+      window.location.href = 'mailto:' + email + '?subject=' + encodeURIComponent(subject) + '&body=' + encodeURIComponent(body);
+    }).then(function () {
+      button.disabled = false;
+      button.textContent = 'Send — Get My Free Quote';
+    });
+  });
+})();
+</script>
 </body>
 </html>
